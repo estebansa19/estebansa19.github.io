@@ -37,18 +37,22 @@ test('every internal link points at a built file', async () => {
   }
 });
 
-test('picking a skill dims the roles that did not use it, and Escape clears it', async () => {
+test('picking a skill follows it through the ribbon and the roles, and Escape clears it', async () => {
   const page = await open('/');
-  const dimmed = page.locator('.node.is-dimmed');
-  const chip = page.locator('[data-skill="PostgreSQL"]');
+  const skill = page.locator('[data-skill="PostgreSQL"]');
+  const used = (await skill.getAttribute('data-jobs'))!.split(' ');
+  const jobs = (selector: string) => page.locator(selector).evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.job!));
+  const unused = (await jobs('.node')).filter((job) => !used.includes(job));
 
-  await chip.click();
-  assert.equal(await chip.getAttribute('aria-pressed'), 'true');
-  assert.deepEqual(await dimmed.evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.job)), ['skydropx']);
+  await skill.click();
+  assert.equal(await skill.getAttribute('aria-pressed'), 'true');
+  assert.ok(unused.length > 0);
+  assert.deepEqual(await jobs('.node.is-dimmed'), unused);
+  assert.equal(await page.locator('.ribbon path.is-traced').count(), used.length);
 
   await page.keyboard.press('Escape');
-  assert.equal(await dimmed.count(), 0);
-  assert.equal(await chip.getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('.is-dimmed, .is-traced').count(), 0);
+  assert.equal(await skill.getAttribute('aria-pressed'), 'false');
 });
 
 test('nothing on the page has a transition for visitors who asked for less motion', async () => {

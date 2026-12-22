@@ -1,7 +1,7 @@
 ---
 /** The career as a guilloché band: each swell is a role drawn to scale, each thread a skill it used. */
 import { inkOf } from '../data/skills';
-import { endOf, type Job } from '../utils/career';
+import { careerScale, endOf, type Job } from '../utils/career';
 import { threadPath } from '../utils/guilloche';
 
 interface Props {
@@ -15,9 +15,8 @@ const WIDTH = 3000;
 const HEIGHT = 400;
 
 const jobs = [...Astro.props.jobs].reverse();
-const careerStart = jobs[0].data.date_start.getTime();
-const now = new Date();
-const toX = (date: Date) => ((date.getTime() - careerStart) / (now.getTime() - careerStart)) * TODAY;
+const position = careerScale(Astro.props.jobs);
+const toX = (date: Date) => position(date) * TODAY;
 const largestStack = Math.max(...jobs.map((job) => job.data.stack.length));
 
 const swells = jobs.map((job) => {
@@ -41,10 +40,8 @@ const swells = jobs.map((job) => {
   };
 });
 
-const years = Array.from({ length: now.getUTCFullYear() - jobs[0].data.date_start.getUTCFullYear() }, (_, i) => {
-  const year = jobs[0].data.date_start.getUTCFullYear() + i + 1;
-  return { year, left: (toX(new Date(Date.UTC(year, 0, 1))) / TODAY) * 100 };
-});
+const firstYear = jobs[0].data.date_start.getUTCFullYear();
+const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_, i) => firstYear + i + 1);
 ---
 
 <div class="ribbon" aria-hidden="true">
@@ -60,7 +57,7 @@ const years = Array.from({ length: now.getUTCFullYear() - jobs[0].data.date_star
     }
   </svg>
   <div class="years">
-    {years.map(({ year, left }) => <span style={`left:${left}%`}>{year}</span>)}
+    {years.map((year) => <span style={`left:${position(new Date(Date.UTC(year, 0, 1))) * 100}%`}>{year}</span>)}
   </div>
   <div class="labels" style={`grid-template-columns:${swells.map(({ share }) => `${share.toFixed(1)}fr`).join(' ')}`}>
     {
@@ -86,7 +83,19 @@ const years = Array.from({ length: now.getUTCFullYear() - jobs[0].data.date_star
   path {
     stroke-width: var(--ribbon-stroke, 1);
     vector-effect: non-scaling-stroke;
-    transition: stroke-width 0.18s ease;
+    transition:
+      stroke-width 0.18s ease,
+      opacity 0.18s ease;
+  }
+
+  /* Set by SkillTrace: one skill's thread stands out from the weave. */
+  .ribbon[data-traced] path {
+    opacity: 0.2;
+  }
+
+  .ribbon path.is-traced {
+    opacity: 1;
+    stroke-width: 2.5;
   }
 
   .swell {
@@ -100,10 +109,6 @@ const years = Array.from({ length: now.getUTCFullYear() - jobs[0].data.date_star
 
   .swell.is-active path {
     stroke-width: 1.5;
-  }
-
-  .swell.is-dimmed {
-    opacity: 0.2;
   }
 
   .years {
@@ -139,6 +144,10 @@ const years = Array.from({ length: now.getUTCFullYear() - jobs[0].data.date_star
   .labels strong {
     display: block;
     color: var(--text);
+  }
+
+  .labels .is-dimmed strong {
+    color: inherit;
   }
 
   /* Too narrow for the labels; the list of roles below names them. */
