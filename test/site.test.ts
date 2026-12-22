@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { access, readdir } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -34,11 +34,9 @@ const pages = (await readdir(dist, { recursive: true }))
   .map((file) => `/${file.replace(/index\.html$/, '')}`);
 
 test('every internal link points at a built file', async () => {
-  const page = await open('/');
   for (const path of pages) {
-    await page.goto(`${ORIGIN}${path}`);
-    const links = await page.$$eval('a[href^="/"]', (anchors) => anchors.map((a) => a.getAttribute('href')!));
-    for (const link of links) {
+    const html = await readFile(join(dist, path.endsWith('/') ? `${path}index.html` : path), 'utf8');
+    for (const [, link] of html.matchAll(/ href="(\/[^"]*)"/g)) {
       await assert.doesNotReject(access(join(dist, link.endsWith('/') ? `${link}index.html` : link)), `${path} links to ${link}`);
     }
   }
