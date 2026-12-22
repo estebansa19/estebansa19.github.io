@@ -28,10 +28,11 @@
   --text-lg: 1.1875rem;
   --text-xl: 1.5rem;
   --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-  --text-display: clamp(2.125rem, 1.1rem + 4.6vw, 4.5rem);
+  --text-display: clamp(2.125rem, 0.6rem + 4.6vw, 4.25rem);
 
   /* Layout measures, shared by main, header and footer so their edges align. */
-  --page-width: 64rem;
+  --page-width: 72rem;
+  --side-width: 20rem;
   --reading-width: 45rem;
 
   /* Banknote paper and its three inks: ruby, petrol and ochre. */
@@ -93,7 +94,7 @@ body {
 main {
   flex: 1;
   /* Full width with padded sides, so artwork can run to the screen edge and be clipped there. */
-  padding: 3.5rem max(2rem, calc((100% - var(--page-width)) / 2 + 2rem)) 0;
+  padding: 3rem max(2rem, calc((100% - var(--page-width)) / 2 + 2rem)) 0;
   overflow-x: clip;
 }
 
