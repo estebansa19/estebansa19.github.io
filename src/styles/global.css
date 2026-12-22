@@ -45,6 +45,7 @@
   --petrol: oklch(0.47 0.085 215);
   --ochre: oklch(0.55 0.115 70);
   --code-bg: oklch(0.945 0.012 195);
+  --paper-weave: 0.24;
 }
 
 /* Screen only, so a page printed from the dark theme still comes out as ink on white. */
@@ -61,6 +62,7 @@
     --petrol: oklch(0.75 0.085 205);
     --ochre: oklch(0.81 0.115 80);
     --code-bg: oklch(0.235 0.03 250);
+    --paper-weave: 0.2;
   }
 }
 
@@ -89,6 +91,22 @@ body {
   background-color: var(--bg);
   color: var(--text);
   overflow-wrap: break-word;
+}
+
+/* Security paper: strongest in the margins, barely there behind the text. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--petrol);
+  opacity: var(--paper-weave);
+  --margin: max(0px, calc((100% - var(--page-width)) / 2));
+  --faint: rgb(0 0 0 / 0.25);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20' fill='none' stroke='%23000' stroke-width='.6'%3E%3Cpath d='M0 5q20-10 40 0t40 0 40 0 40 0M0 5q20 10 40 0t40 0 40 0 40 0M0 15q20-10 40 0t40 0 40 0 40 0M0 15q20 10 40 0t40 0 40 0 40 0'/%3E%3C/svg%3E"),
+    linear-gradient(to right, #000, var(--faint) var(--margin), var(--faint) calc(100% - var(--margin)), #000);
+  mask-composite: intersect;
 }
 
 main {
@@ -260,6 +278,10 @@ td {
   :root {
     --bg: #fff;
     font-size: 75%;
+  }
+
+  body::before {
+    content: none;
   }
 
   @page {
