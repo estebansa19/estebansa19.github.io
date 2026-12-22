@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { access, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import { ORIGIN, serve } from '../integrations/snapshots.mjs';
+
+// Runs against the built site, so `npm run build` has to come first.
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+
+let browser: Browser;
+before(async () => {
+  browser = await chromium.launch();
+});
+after(() => browser.close());
+
+async function open(path: string, options: BrowserContextOptions = {}): Promise<Page> {
+  const page = await browser.newPage({ colorScheme: 'light', reducedMotion: 'reduce', ...options });
+  await page.route(`${ORIGIN}/**`, (route) => serve(dist, route));
+  await page.goto(`${ORIGIN}${path}`);
+  return page;
+}
+
+const pages = (await readdir(dist, { recursive: true }))
+  .filter((file) => file.endsWith('.html'))
+  .map((file) => `/${file.replace(/index\.html$/, '')}`);
+
+test('every internal link points at a built file', async () => {
+  const page = await open('/');
+  for (const path of pages) {
+    await page.goto(`${ORIGIN}${path}`);
+    const links = await page.$$eval('a[href^="/"]', (anchors) => anchors.map((a) => a.getAttribute('href')!));
+    for (const link of links) {
+      await assert.doesNotReject(access(join(dist, link.endsWith('/') ? `${link}index.html` : link)), `${path} links to ${link}`);
+    }
+  }
+});
+
+test('picking a skill dims the roles that did not use it, and Escape clears it', async () => {
+  const page = await open('/');
+  const dimmed = page.locator('.node.is-dimmed');
+  const chip = page.locator('[data-skill="PostgreSQL"]');
+
+  await chip.click();
+  assert.equal(await chip.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await dimmed.evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.job)), ['skydropx']);
+
+  await page.keyboard.press('Escape');
+  assert.equal(await dimmed.count(), 0);
+  assert.equal(await chip.getAttribute('aria-pressed'), 'false');
+});
+
+test('the theme follows the OS until the visitor picks one', async () => {
+  const page = await open('/', { colorScheme: 'dark' });
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const themeColor = () => page.locator('meta[name="theme-color"]').getAttribute('content');
+
+  assert.equal(await theme(), 'dark');
+  const darkColor = await themeColor();
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  assert.notEqual(await themeColor(), darkColor);
+
+  await page.click('#theme-toggle');
+  assert.equal(await theme(), 'dark');
+  assert.equal(await themeColor(), darkColor);
+
+  await page.reload();
+  assert.equal(await theme(), 'dark');
+});

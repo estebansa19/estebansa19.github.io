@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
  * @property {boolean} [removePage]
  */
 
-const ORIGIN = 'http://snapshot.local';
+export const ORIGIN = 'http://snapshot.local';
 
 /**
  * Saves built pages as files, served straight from dist/, so they always match the site.
@@ -64,7 +64,7 @@ export default function snapshots(snapshots) {
 }
 
 /** @param {string} root @param {import('playwright').Route} route */
-async function serve(root, route) {
+export async function serve(root, route) {
   let path = decodeURIComponent(new URL(route.request().url()).pathname);
   if (path.endsWith('/')) path += 'index.html';
   try {
