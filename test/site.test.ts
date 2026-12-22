@@ -3,11 +3,18 @@ import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import axe from 'axe-core';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
 import { ORIGIN, serve } from '../integrations/snapshots.mjs';
 
 // Runs against the built site, so `npm run build` has to come first.
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+
+declare global {
+  interface Window {
+    axe: typeof axe;
+  }
+}
 
 let browser: Browser;
 before(async () => {
@@ -99,6 +106,24 @@ test('a page printed from the dark theme is dark text on white, without the site
   assert.ok(text < 80, `text is too light to print: ${text}`);
   assert.equal(await page.locator('.navbar, .ribbon').filter({ visible: true }).count(), 0);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`no page has an accessibility violation in the ${colorScheme} theme`, async () => {
+    const page = await open('/', { colorScheme });
+    const audit = async (label: string) => {
+      await page.evaluate(axe.source);
+      const { violations } = await page.evaluate(() => window.axe.run());
+      assert.deepEqual(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), [], label);
+    };
+
+    await page.click('[data-skill="PostgreSQL"]');
+    await audit('/ with a skill picked');
+    for (const path of pages) {
+      await page.goto(`${ORIGIN}${path}`);
+      await audit(path);
+    }
+  });
+}
 
 test('no page scrolls sideways on a phone', async () => {
   const page = await open('/', { viewport: { width: 390, height: 844 } });
