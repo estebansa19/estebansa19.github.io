@@ -125,15 +125,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('no page scrolls sideways on a phone', async () => {
-  const page = await open('/', { viewport: { width: 390, height: 844 } });
-  const devtools = await page.context().newCDPSession(page);
-  for (const path of pages) {
-    await page.goto(`${ORIGIN}${path}`);
-    const { cssContentSize } = await devtools.send('Page.getLayoutMetrics');
-    assert.equal(cssContentSize.width, 390, path);
-  }
-});
+for (const [device, width] of [['phone', 390], ['tablet', 768]] as const) {
+  test(`no page scrolls sideways on a ${device}`, async () => {
+    const page = await open('/', { viewport: { width, height: 844 } });
+    const devtools = await page.context().newCDPSession(page);
+    for (const path of pages) {
+      await page.goto(`${ORIGIN}${path}`);
+      const { cssContentSize } = await devtools.send('Page.getLayoutMetrics');
+      assert.equal(cssContentSize.width, width, path);
+    }
+  });
+}
 
 test('each role is a heading whose link is named after the role alone', async () => {
   const page = await open('/');

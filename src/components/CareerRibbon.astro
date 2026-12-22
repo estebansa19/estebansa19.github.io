@@ -26,7 +26,10 @@ const swells = jobs.map((job) => {
 });
 
 const firstYear = jobs[0].data.date_start.getUTCFullYear();
-const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_, i) => firstYear + i + 1);
+const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_, i) => firstYear + i + 1)
+  .map((year) => ({ year, left: position(new Date(Date.UTC(year, 0, 1))) }))
+  // A year that has only just begun has no room for its label before the edge.
+  .filter(({ left }) => left < 0.94);
 ---
 
 <div class="ribbon" aria-hidden="true">
@@ -42,7 +45,7 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
     }
   </svg>
   <div class="years">
-    {years.map((year) => <span style={`left:${position(new Date(Date.UTC(year, 0, 1))) * 100}%`}>{year}</span>)}
+    {years.map(({ year, left }) => <span style={`left:${left * 100}%`}>{year}</span>)}
   </div>
   <div class="labels" style={`grid-template-columns:${swells.map(({ share }) => `${share.toFixed(1)}fr`).join(' ')}`}>
     {
@@ -151,7 +154,8 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
       display: none;
     }
 
-    .years span:nth-child(even) {
+    .years span:nth-child(even),
+    .years span:last-child {
       font-size: 0;
     }
   }
