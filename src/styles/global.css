@@ -1,16 +1,8 @@
-/*
-  Design tokens and base element styles.
-
-  The site is monospace throughout — headings, labels, dates, navigation and
-  code — with one deliberate exception: long-form prose (`.prose`) is set in a
-  sans face, because a mono body is tiring to read at article length.
-*/
-
 /* Variable fonts, latin subset, self-hosted so no third party is contacted. */
 @font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2-variations');
-  font-weight: 400 700;
+  font-family: 'Besley';
+  src: url('/fonts/besley-latin.woff2') format('woff2-variations');
+  font-weight: 600 800;
   font-style: normal;
   font-display: swap;
 }
@@ -26,8 +18,17 @@
 :root {
   color-scheme: light;
 
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* A Clarendon, the lettering of bonds and banknotes; Plex Sans carries everything read at length. */
+  --font-display: 'Besley', Rockwell, Georgia, serif;
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-display: clamp(2.125rem, 1.1rem + 4.6vw, 4.5rem);
 
   /* Layout measures, shared by main, header and footer so their edges align. */
   --page-width: 64rem;
@@ -75,7 +76,7 @@ body {
 }
 
 html {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
 }
@@ -104,26 +105,26 @@ h4,
 h5,
 h6 {
   margin: 0 0 0.5rem;
-  color: var(--text);
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: 1.75rem;
+  font-size: var(--text-2xl);
 }
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 h3 {
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
 }
 h4,
 h5,
 h6 {
-  font-size: 1rem;
+  font-size: var(--text-md);
 }
 
 a {
@@ -154,11 +155,8 @@ hr {
   margin: 2rem 0;
 }
 
-/* Long-form reading: the one place the mono face steps aside. */
 .prose {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 
 .prose p {
@@ -168,7 +166,6 @@ hr {
 .prose h2,
 .prose h3,
 .prose h4 {
-  font-family: var(--font-mono);
   margin: 2.5rem 0 1rem;
 }
 
@@ -210,7 +207,7 @@ pre {
   border: 1px solid var(--line);
   border-radius: 3px;
   overflow-x: auto;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: 1.7;
 }
 
@@ -222,7 +219,7 @@ pre > code {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 th,
@@ -246,7 +243,7 @@ td {
   padding: 0.75rem 1rem;
   background: var(--bg);
   border: 1px solid var(--accent);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .skip-link:focus {
@@ -256,10 +253,6 @@ td {
 @media (max-width: 720px) {
   main {
     padding: 2.5rem 1.25rem 0;
-  }
-
-  h1 {
-    font-size: 1.5rem;
   }
 }
 

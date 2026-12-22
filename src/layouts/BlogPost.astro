@@ -100,7 +100,7 @@ const schema = {
     align-items: center;
     gap: 1rem;
     margin: 0 0 1rem;
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -113,7 +113,6 @@ const schema = {
 
   h1 {
     margin: 0 0 2rem;
-    font-size: 1.875rem;
   }
 
   .hero {
@@ -134,17 +133,11 @@ const schema = {
     margin-top: 3rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
 
   .links {
     display: flex;
     gap: 1.5rem;
-  }
-
-  @media (max-width: 720px) {
-    h1 {
-      font-size: 1.5rem;
-    }
   }
 </style>
