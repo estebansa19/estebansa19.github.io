@@ -100,3 +100,10 @@ test('Spanish text on the English page is marked as Spanish', async () => {
   const page = await open('/');
   assert.equal(await page.getByText('Análisis y Desarrollo').locator('xpath=ancestor-or-self::*[@lang][1]').getAttribute('lang'), 'es');
 });
+
+test('each role is a heading whose link is named after the role alone', async () => {
+  const page = await open('/');
+  const roles = page.locator('.node').getByRole('heading', { level: 3 }).getByRole('link');
+  assert.equal(await roles.count(), (await readdir(join(dist, 'jobs'))).length);
+  assert.doesNotMatch((await roles.allTextContents()).join(), /\d{4}/, 'dates leaked into a link name');
+});
