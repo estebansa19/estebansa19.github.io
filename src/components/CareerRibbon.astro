@@ -78,6 +78,17 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
     fill: none;
     /* What comes after today fades out. */
     mask-image: linear-gradient(to right, #000 66%, transparent);
+    animation: draw 1.8s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  /* Drawn once, first role to today. */
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
 
   path {
