@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { formatSpan, monthsBetween, monthYear, toISODate, yearsSince } from '../src/utils/date.ts';
+
+const utc = (date: string) => new Date(date);
+
+test('monthsBetween counts calendar months, so a tenure matches its printed dates', () => {
+  assert.equal(monthsBetween(utc('2024-06-01'), utc('2025-09-30')), 15);
+  assert.equal(monthsBetween(utc('2018-12-26'), utc('2021-04-01')), 28);
+});
+
+test('monthsBetween shows a role started this month as one month', () => {
+  assert.equal(monthsBetween(utc('2025-10-01'), utc('2025-10-20')), 1);
+});
+
+test('yearsSince only counts completed years', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: utc('2026-12-25') });
+  assert.equal(yearsSince(utc('2018-12-26')), 7);
+  t.mock.timers.setTime(utc('2026-12-26').getTime());
+  assert.equal(yearsSince(utc('2018-12-26')), 8);
+});
+
+test('formatSpan drops the empty unit', () => {
+  assert.equal(formatSpan(27), '2y 3m');
+  assert.equal(formatSpan(8), '8m');
+  assert.equal(formatSpan(12), '1y');
+  assert.equal(formatSpan(0), '0m');
+});
+
+test('dates print in UTC, so the first of a month never slips into the previous one', () => {
+  assert.equal(monthYear.format(utc('2025-10-01')), 'Oct 2025');
+  assert.equal(toISODate(utc('2025-10-01')), '2025-10-01');
+});

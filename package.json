@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "node --test \"test/*.test.ts\"",
     "astro": "astro"
   },
   "dependencies": {

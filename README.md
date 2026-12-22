@@ -15,7 +15,8 @@ npx playwright install chromium-headless-shell  # once; the build prints the CV 
 npm run dev                                      # http://localhost:4321
 ```
 
-`npm run check` type-checks and `npm run build` builds to `dist/`. CI runs both on every PR.
+`npm run check` type-checks, `npm run build` builds to `dist/` and `npm test` runs the tests. CI runs
+all three on every PR.
 
 ## Update it
 
