@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackLink from '../../components/BackLink.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { AUTHOR } from '../../consts';
 import { getJobs, type Job } from '../../utils/career';
@@ -41,22 +42,7 @@ const schema = {
   description={summary}
   schema={[schema]}
 >
-  <a href="/" class="back">
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M19 12H5M11 18l-6-6 6-6"></path>
-    </svg>
-    back to resume
-  </a>
+  <BackLink href="/">back to resume</BackLink>
 
   <article>
     {
@@ -129,29 +115,6 @@ const schema = {
     border: 1px solid var(--line);
     border-radius: 2px;
     color: var(--text);
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-    text-decoration: none;
-    margin-bottom: 3rem;
-  }
-
-  .back:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  .back svg {
-    transition: transform 0.18s ease;
-  }
-
-  .back:hover svg {
-    transform: translateX(-3px);
   }
 
   .badge {
