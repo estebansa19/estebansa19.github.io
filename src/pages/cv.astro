@@ -272,21 +272,8 @@ const education = EDUCATION.filter((entry) => entry.cvTitle);
   }
 
   @media print {
-    :global(.navbar),
-    :global(body > footer),
-    :global(.skip-link),
     .toolbar {
-      display: none !important;
-    }
-
-    :global(html),
-    :global(body) {
-      background: #fff !important;
-    }
-
-    :global(main) {
-      max-width: none;
-      padding: 0;
+      display: none;
     }
 
     .sheet {

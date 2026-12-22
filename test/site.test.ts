@@ -76,3 +76,22 @@ test('the theme follows the OS until the visitor picks one', async () => {
   await page.reload();
   assert.equal(await theme(), 'dark');
 });
+
+test('a page printed from the dark theme is dark text on white, without the site chrome', async () => {
+  const page = await open('/', { colorScheme: 'dark' });
+  await page.emulateMedia({ media: 'print' });
+  await page.waitForFunction(() => matchMedia('print').matches);
+
+  const [background, text] = await page.evaluate(() => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const { backgroundColor, color } = getComputedStyle(document.body);
+    return [backgroundColor, color].map((value) => {
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      return context.getImageData(0, 0, 1, 1).data[0];
+    });
+  });
+  assert.equal(background, 255);
+  assert.ok(text < 80, `text is too light to print: ${text}`);
+  assert.equal(await page.locator('.navbar').isVisible(), false);
+});

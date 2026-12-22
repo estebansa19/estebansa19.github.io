@@ -43,16 +43,19 @@
   --code-bg: oklch(0.955 0.004 250);
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
+/* Screen only, so a page printed from the dark theme still comes out as ink on white. */
+@media screen {
+  [data-theme='dark'] {
+    color-scheme: dark;
 
-  --bg: oklch(0.16 0.008 250);
-  --text: oklch(0.93 0.005 250);
-  --muted: oklch(0.64 0.01 250);
-  --line: oklch(0.29 0.008 250);
-  --accent: oklch(0.7 0.15 25);
-  --accent-contrast: oklch(0.16 0.008 250);
-  --code-bg: oklch(0.2 0.008 250);
+    --bg: oklch(0.16 0.008 250);
+    --text: oklch(0.93 0.005 250);
+    --muted: oklch(0.64 0.01 250);
+    --line: oklch(0.29 0.008 250);
+    --accent: oklch(0.7 0.15 25);
+    --accent-contrast: oklch(0.16 0.008 250);
+    --code-bg: oklch(0.2 0.008 250);
+  }
 }
 
 *,
@@ -253,6 +256,23 @@ td {
 
   h1 {
     font-size: 1.5rem;
+  }
+}
+
+@media print {
+  :root {
+    --bg: #fff;
+  }
+
+  .navbar,
+  .skip-link,
+  body > footer {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
   }
 }
 
