@@ -1,7 +1,7 @@
 ---
 /** Exists only to be screenshotted into SOCIAL_CARD; integrations/snapshots.mjs then removes it. */
 import '../styles/global.css';
-import CareerStrip from '../components/CareerStrip.astro';
+import CareerRibbon from '../components/CareerRibbon.astro';
 import { AUTHOR } from '../consts';
 import { getJobs } from '../utils/career';
 import { formatSpan, monthsSince } from '../utils/date';
@@ -41,7 +41,7 @@ const careerMonths = monthsSince(jobs.at(-1)!.data.date_start);
           <span>Experience</span>
           <span class="aside">{formatSpan(careerMonths)} and counting</span>
         </p>
-        <CareerStrip jobs={jobs} />
+        <CareerRibbon jobs={jobs} />
       </section>
 
       <footer class="site">

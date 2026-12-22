@@ -96,6 +96,16 @@ test('a page printed from the dark theme is dark text on white, without the site
   assert.equal(await page.locator('.navbar').isVisible(), false);
 });
 
+test('no page scrolls sideways on a phone', async () => {
+  const page = await open('/', { viewport: { width: 390, height: 844 } });
+  const devtools = await page.context().newCDPSession(page);
+  for (const path of pages) {
+    await page.goto(`${ORIGIN}${path}`);
+    const { cssContentSize } = await devtools.send('Page.getLayoutMetrics');
+    assert.equal(cssContentSize.width, 390, path);
+  }
+});
+
 test('Spanish text on the English page is marked as Spanish', async () => {
   const page = await open('/');
   assert.equal(await page.getByText('Análisis y Desarrollo').locator('xpath=ancestor-or-self::*[@lang][1]').getAttribute('lang'), 'es');

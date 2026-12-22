@@ -1,0 +1,154 @@
+---
+/** The career as a guilloché band: each swell is a role drawn to scale, each thread a skill it used. */
+import { inkOf } from '../data/skills';
+import { endOf, type Job } from '../utils/career';
+import { threadPath } from '../utils/guilloche';
+
+interface Props {
+  /** Newest first, as `getJobs()` returns them. */
+  jobs: Job[];
+}
+
+// The career so far spans TODAY units; the rest is room for the current role to run off the page.
+const TODAY = 2000;
+const WIDTH = 3000;
+const HEIGHT = 400;
+
+const jobs = [...Astro.props.jobs].reverse();
+const careerStart = jobs[0].data.date_start.getTime();
+const now = new Date();
+const toX = (date: Date) => ((date.getTime() - careerStart) / (now.getTime() - careerStart)) * TODAY;
+const largestStack = Math.max(...jobs.map((job) => job.data.stack.length));
+
+const swells = jobs.map((job) => {
+  const { stack, date_start, date_end } = job.data;
+  const span = date_end === 'present' ? { end: WIDTH, crest: TODAY } : { end: toX(date_end) };
+  return {
+    job,
+    share: toX(endOf(job)) - toX(date_start),
+    threads: stack.map((skill, index) => ({
+      skill,
+      d: threadPath(
+        { start: toX(date_start), ...span },
+        {
+          middle: HEIGHT / 2,
+          amplitude: (HEIGHT / 2 - 4) * (stack.length / largestStack),
+          length: 300,
+          phase: (Math.PI * 2 * index) / stack.length,
+        },
+      ),
+    })),
+  };
+});
+
+const years = Array.from({ length: now.getUTCFullYear() - jobs[0].data.date_start.getUTCFullYear() }, (_, i) => {
+  const year = jobs[0].data.date_start.getUTCFullYear() + i + 1;
+  return { year, left: (toX(new Date(Date.UTC(year, 0, 1))) / TODAY) * 100 };
+});
+---
+
+<div class="ribbon" aria-hidden="true">
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" style={`width:${(WIDTH / TODAY) * 100}%`}>
+    {
+      swells.map(({ job, threads }) => (
+        <g class="swell" data-job={job.id}>
+          {threads.map(({ skill, d }) => (
+            <path data-thread={skill} stroke={inkOf(skill)} d={d} />
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+  <div class="years">
+    {years.map(({ year, left }) => <span style={`left:${left}%`}>{year}</span>)}
+  </div>
+  <div class="labels" style={`grid-template-columns:${swells.map(({ share }) => `${share.toFixed(1)}fr`).join(' ')}`}>
+    {
+      swells.map(({ job }) => (
+        <p data-job={job.id}>
+          <strong>{job.data.company}</strong>
+          {job.data.role}
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  svg {
+    display: block;
+    height: var(--ribbon-height, 10rem);
+    fill: none;
+    /* What comes after today fades out. */
+    mask-image: linear-gradient(to right, #000 66%, transparent);
+  }
+
+  path {
+    stroke-width: var(--ribbon-stroke, 1);
+    vector-effect: non-scaling-stroke;
+    transition: stroke-width 0.18s ease;
+  }
+
+  .swell {
+    opacity: 0.8;
+    transition: opacity 0.18s ease;
+  }
+
+  .swell.is-active {
+    opacity: 1;
+  }
+
+  .swell.is-active path {
+    stroke-width: 1.5;
+  }
+
+  .swell.is-dimmed {
+    opacity: 0.2;
+  }
+
+  .years {
+    position: relative;
+    height: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .years span {
+    position: absolute;
+    top: 0;
+    padding: 0.25rem 0 0 0.375rem;
+    border-left: 1px solid var(--line);
+    line-height: 1;
+  }
+
+  .labels {
+    display: grid;
+    margin-top: 0.75rem;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .labels p {
+    margin: 0;
+    padding-right: 0.75rem;
+  }
+
+  .labels strong {
+    display: block;
+    color: var(--text);
+  }
+
+  /* Too narrow for the labels; the list of roles below names them. */
+  @media (max-width: 720px) {
+    .labels {
+      display: none;
+    }
+
+    .years span:nth-child(even) {
+      font-size: 0;
+    }
+  }
+</style>

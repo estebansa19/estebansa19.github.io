@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CareerStrip from '../components/CareerStrip.astro';
+import CareerRibbon from '../components/CareerRibbon.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import SkillTrace from '../components/SkillTrace.astro';
 import { AUTHOR, CV_PDF, SOCIALS } from '../consts';
@@ -104,15 +104,13 @@ const resumeSchema = {
     </p>
   </section>
 
+  <CareerRibbon jobs={jobs} />
+
   <div class="columns">
     <div class="main-col">
       <h2 class="section-head">
         Experience <span class="section-aside">{formatSpan(careerMonths)} and counting</span>
       </h2>
-
-      <div class="career">
-        <CareerStrip jobs={jobs} />
-      </div>
 
       <ol class="timeline">
         {
@@ -227,12 +225,11 @@ const resumeSchema = {
     setInterval(tick, 30_000);
   }
 
-  // Hovering or focusing a role lights up its stretch of the career strip.
-  const strip = document.querySelector('.strip');
+  // Hovering or focusing a role lights up its swell in the career ribbon.
   document.querySelectorAll<HTMLElement>('.node[data-job]').forEach((node) => {
-    const seg = strip?.querySelector(`.seg[data-job="${node.dataset.job}"]`);
-    const on = () => seg?.classList.add('is-active');
-    const off = () => seg?.classList.remove('is-active');
+    const swell = document.querySelector(`.swell[data-job="${node.dataset.job}"]`);
+    const on = () => swell?.classList.add('is-active');
+    const off = () => swell?.classList.remove('is-active');
     node.addEventListener('mouseenter', on);
     node.addEventListener('mouseleave', off);
     node.addEventListener('focusin', on);
@@ -332,6 +329,7 @@ const resumeSchema = {
     grid-template-columns: minmax(0, 1fr) 15rem;
     gap: 3.5rem;
     align-items: start;
+    margin-top: 3rem;
   }
 
   .section-head {
@@ -360,10 +358,6 @@ const resumeSchema = {
 
   .section-head--gap {
     margin-top: 2.5rem;
-  }
-
-  .career {
-    margin: 1.25rem 0 0.75rem;
   }
 
   .tenure {
