@@ -121,3 +121,13 @@ test('each role is a heading whose link is named after the role alone', async ()
   assert.equal(await roles.count(), (await readdir(join(dist, 'jobs'))).length);
   assert.doesNotMatch((await roles.allTextContents()).join(), /\d{4}/, 'dates leaked into a link name');
 });
+
+test('job pages link to the roles on both sides of them', async () => {
+  const page = await open('/');
+  const roles = await page.locator('.role a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  for (const [index, role] of roles.entries()) {
+    await page.goto(`${ORIGIN}${role}`);
+    const neighbours = await page.getByRole('navigation', { name: 'Other roles' }).getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    assert.deepEqual(neighbours, [roles[index + 1], roles[index - 1]].filter(Boolean));
+  }
+});
