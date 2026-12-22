@@ -1,12 +1,12 @@
 {
   "name": "Esteban Saldarriaga Alzate",
   "short_name": "Esteban",
-  "description": "Software engineer resume and blog by Esteban Saldarriaga Alzate.",
+  "description": "Resume of Esteban Saldarriaga Alzate, Senior Software Engineer.",
   "start_url": "/",
   "scope": "/",
   "display": "minimal-ui",
-  "background_color": "#0b0e11",
-  "theme_color": "#0b0e11",
+  "background_color": "#0b1621",
+  "theme_color": "#0b1621",
   "icons": [
     {
       "src": "/favicon.svg",

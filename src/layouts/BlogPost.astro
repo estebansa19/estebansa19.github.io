@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
+import BackLink from '../components/BackLink.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { AUTHOR, SOCIALS } from '../consts';
 
@@ -36,22 +37,7 @@ const schema = {
   modifiedTime={updatedDate}
   schema={[schema]}
 >
-  <a href="/blog/" class="back">
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M19 12H5M11 18l-6-6 6-6"></path>
-    </svg>
-    all posts
-  </a>
+  <BackLink href="/blog/">all posts</BackLink>
 
   <article>
     <p class="meta">
@@ -109,35 +95,12 @@ const schema = {
     max-width: var(--reading-width);
   }
 
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-    text-decoration: none;
-    margin-bottom: 3rem;
-  }
-
-  .back:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  .back svg {
-    transition: transform 0.18s ease;
-  }
-
-  .back:hover svg {
-    transform: translateX(-3px);
-  }
-
   .meta {
     display: flex;
     align-items: center;
     gap: 1rem;
     margin: 0 0 1rem;
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -150,7 +113,6 @@ const schema = {
 
   h1 {
     margin: 0 0 2rem;
-    font-size: 1.875rem;
   }
 
   .hero {
@@ -171,17 +133,11 @@ const schema = {
     margin-top: 3rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
 
   .links {
     display: flex;
     gap: 1.5rem;
-  }
-
-  @media (max-width: 720px) {
-    h1 {
-      font-size: 1.5rem;
-    }
   }
 </style>

@@ -12,3 +12,10 @@ export async function getJobs(): Promise<Job[]> {
 export const endOf = (job: Job): Date => (job.data.date_end === 'present' ? new Date() : job.data.date_end);
 
 export const tenureOf = (job: Job): number => monthsBetween(job.data.date_start, endOf(job));
+
+/** Places a date within the career so far: 0 is the first day of the first role, 1 is today. */
+export function careerScale(jobs: Job[]): (date: Date) => number {
+  const start = jobs.at(-1)!.data.date_start.getTime();
+  const length = Date.now() - start;
+  return (date) => (date.getTime() - start) / length;
+}

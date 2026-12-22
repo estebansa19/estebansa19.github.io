@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
  * @property {boolean} [removePage]
  */
 
-const ORIGIN = 'http://snapshot.local';
+export const ORIGIN = 'http://snapshot.local';
 
 /**
  * Saves built pages as files, served straight from dist/, so they always match the site.
@@ -32,9 +32,13 @@ export default function snapshots(snapshots) {
           for (const snapshot of snapshots) {
             const started = performance.now();
             const tab = await browser.newPage({ reducedMotion: 'reduce', ...(snapshot.viewport && { viewport: snapshot.viewport }) });
+            /** @type {string[]} */
+            const missing = [];
+            tab.on('response', (response) => void (response.ok() || missing.push(response.url().replace(ORIGIN, ''))));
             await tab.route(`${ORIGIN}/**`, (route) => serve(root, route));
             await tab.goto(`${ORIGIN}${snapshot.page}`, { waitUntil: 'networkidle' });
             await tab.evaluate(() => document.fonts.ready);
+            if (missing.length) throw new Error(`${snapshot.page} needs files the build doesn't have: ${missing.join(', ')}`);
 
             const isPdf = extname(snapshot.output) === '.pdf';
             // `tagged` writes the document structure (headings, lists, reading
@@ -64,7 +68,7 @@ export default function snapshots(snapshots) {
 }
 
 /** @param {string} root @param {import('playwright').Route} route */
-async function serve(root, route) {
+export async function serve(root, route) {
   let path = decodeURIComponent(new URL(route.request().url()).pathname);
   if (path.endsWith('/')) path += 'index.html';
   try {

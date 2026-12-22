@@ -63,7 +63,8 @@ const jsonLd = [person, website, ...schema];
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="manifest" href="/site.webmanifest" />
-<meta name="theme-color" content="#f7f9fa" />
+{/* Both scripts that set the theme read these, so each color lives in one place. */}
+<meta name="theme-color" content="#eff8f7" data-light="#eff8f7" data-dark="#0b1621" />
 
 {/*
   Resolve the theme before first paint so the page never flashes the wrong
@@ -84,16 +85,15 @@ const jsonLd = [person, website, ...schema];
           ? 'dark'
           : 'light';
     document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0e11' : '#f7f9fa');
+    meta.content = meta.dataset[theme];
   })();
 </script>
 
 {/* Self-hosted variable fonts, both used above the fold */}
 <link
   rel="preload"
-  href="/fonts/jetbrains-mono-latin.woff2"
+  href="/fonts/besley-latin.woff2"
   as="font"
   type="font/woff2"
   crossorigin

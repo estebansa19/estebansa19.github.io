@@ -1,7 +1,7 @@
 ---
-/** Picking a skill dims every `data-job` element on the page whose role didn't use it. */
-import { SKILLS } from '../data/skills';
-import { type Job, tenureOf } from '../utils/career';
+/** Every skill drawn to scale over the career; picking one follows it through the ribbon and the roles. */
+import { inkOf, SKILL_GROUPS, type Skill } from '../data/skills';
+import { careerScale, endOf, type Job, tenureOf } from '../utils/career';
 import { formatSpan, monthYear } from '../utils/date';
 
 interface Props {
@@ -10,8 +10,10 @@ interface Props {
 }
 
 const { jobs } = Astro.props;
+const position = careerScale(jobs);
+const percent = (share: number) => `${(share * 100).toFixed(2)}%`;
 
-const skills = SKILLS.map((skill) => {
+function historyOf(skill: Skill) {
   const roles = jobs.filter((job) => job.data.stack.includes(skill));
   if (!roles.length) throw new Error(`"${skill}" is in src/data/skills.ts but in no job's stack.`);
 
@@ -20,25 +22,38 @@ const skills = SKILLS.map((skill) => {
     roles.length === 1 ? 'in one role' : roles.length === jobs.length ? `across all ${roles.length} roles` : `across ${roles.length} roles`;
   const { date_end } = roles[0].data;
   const when = date_end === 'present' ? 'and still using it' : `last in ${monthYear.format(date_end)}`;
-  return { skill, jobs: roles.map((job) => job.id).join(' '), summary: `${span} ${where}, ${when}.` };
-});
+  return { skill, roles, span, summary: `${span} ${where}, ${when}.` };
+}
 ---
 
 <div class="skill-trace">
-  <ul class="chips">
-    {
-      skills.map(({ skill, jobs, summary }) => (
-        <li>
-          <button type="button" class="chip" data-skill={skill} data-jobs={jobs} data-summary={summary}>
-            {skill}
-          </button>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    SKILL_GROUPS.map((group) => (
+      <>
+        <h3>{group.label}</h3>
+        <ul style={`--ink:${inkOf(group.items[0])}`}>
+          {group.items.map(historyOf).map(({ skill, roles, span, summary }) => (
+            <li>
+              <button type="button" data-skill={skill} data-jobs={roles.map((job) => job.id).join(' ')} data-summary={summary}>
+                <span class="name">{skill}</span>
+                <span class="track" aria-hidden="true">
+                  {roles.map((job) => (
+                    <span
+                      style={`left:${percent(position(job.data.date_start))};width:${percent(position(endOf(job)) - position(job.data.date_start))}`}
+                    />
+                  ))}
+                </span>
+                <span class="span">{span}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))
+  }
   {/* Hidden until the script runs, so it never offers a dead control. */}
   <p class="readout" data-readout aria-live="polite" hidden>
-    <span data-readout-text>Pick a skill to see where I've used it, and for how long.</span>
+    <span data-readout-text>Pick a skill to follow its thread through my career.</span>
     <button type="button" class="clear" data-readout-clear hidden>clear</button>
   </p>
 </div>
@@ -52,17 +67,17 @@ const skills = SKILLS.map((skill) => {
   if (readout && text && clear) {
     const hint = text.textContent ?? '';
     const roles = document.querySelectorAll<HTMLElement>('[data-job]');
+    const ribbon = document.querySelector<HTMLElement>('.ribbon');
+    const threads = document.querySelectorAll<SVGPathElement>('[data-thread]');
     let current: HTMLButtonElement | null = null;
 
     const trace = (chip: HTMLButtonElement | null) => {
       current = chip;
       const used = chip?.dataset.jobs?.split(' ');
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-      roles.forEach((role) => {
-        const isUsed = used?.includes(role.dataset.job ?? '') ?? false;
-        role.classList.toggle('is-traced', Boolean(used) && isUsed);
-        role.classList.toggle('is-dimmed', Boolean(used) && !isUsed);
-      });
+      roles.forEach((role) => role.classList.toggle('is-dimmed', used?.includes(role.dataset.job ?? '') === false));
+      ribbon?.toggleAttribute('data-traced', Boolean(chip));
+      threads.forEach((thread) => thread.classList.toggle('is-traced', thread.dataset.thread === chip?.dataset.skill));
       if (chip) {
         const name = document.createElement('strong');
         name.textContent = chip.dataset.skill ?? '';
@@ -87,55 +102,77 @@ const skills = SKILLS.map((skill) => {
 </script>
 
 <style>
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  h3 {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: normal;
   }
 
-  .chip {
-    padding: 0.4rem 0.55rem;
-    border: 1px solid var(--line);
-    border-radius: 2px;
+  ul {
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li button {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) 3.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.25rem 0;
+    border: 0;
     background: none;
     color: var(--text);
     font: inherit;
-    font-size: 0.75rem;
-    line-height: 1;
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+    text-align: left;
     cursor: pointer;
-    transition:
-      border-color 0.18s ease,
-      color 0.18s ease,
-      background 0.18s ease;
   }
 
-  .chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+  .track {
+    position: relative;
+    height: 1px;
+    background: var(--line);
   }
 
-  .chip[aria-pressed='true'] {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-contrast);
+  .track span {
+    position: absolute;
+    top: -2px;
+    height: 5px;
+    background: var(--ink);
+    transition: transform var(--quick);
+  }
+
+  li button:hover .track span,
+  li button[aria-pressed='true'] .track span {
+    transform: scaleY(2);
+  }
+
+  .span {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  li button[aria-pressed='true'] .name {
+    font-weight: 700;
+  }
+
+  li button[aria-pressed='true'] .span {
+    color: var(--text);
   }
 
   .readout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.75rem;
-    margin: 0.875rem 0 0;
-    font-size: 0.8125rem;
+    /* Two lines, so picking a skill never moves what is below. */
+    min-height: 2.75rem;
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.375rem;
     color: var(--muted);
-  }
-
-  .readout[hidden],
-  .clear[hidden] {
-    display: none;
   }
 
   .readout :global(strong) {
@@ -149,11 +186,20 @@ const skills = SKILLS.map((skill) => {
     background: none;
     color: var(--accent);
     font: inherit;
-    font-size: 0.75rem;
     cursor: pointer;
   }
 
   .clear:hover {
     text-decoration: underline;
+  }
+
+  @media print {
+    li button {
+      padding: 0;
+    }
+
+    .readout {
+      display: none;
+    }
   }
 </style>

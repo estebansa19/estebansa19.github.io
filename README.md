@@ -15,7 +15,8 @@ npx playwright install chromium-headless-shell  # once; the build prints the CV 
 npm run dev                                      # http://localhost:4321
 ```
 
-`npm run check` type-checks and `npm run build` builds to `dist/`. CI runs both on every PR.
+`npm run check` type-checks, `npm run build` builds to `dist/` and `npm test` checks the
+built site. CI runs all three on every PR.
 
 ## Update it
 
@@ -34,11 +35,18 @@ npm run dev                                      # http://localhost:4321
   ```
 
 - **Skills:** `src/data/skills.ts`. A job's `stack` can only use skills from this list, and
-  every skill needs at least one job, or the build fails.
-- **Education:** `src/data/education.ts`. Entries with a `cvTitle` also go on the CV.
+  every skill needs at least one job, or the build fails. A group's `ink` is the color token its
+  skills are drawn in.
+- **Education:** `src/data/education.ts`. Entries with `onCv` also go on the CV.
 - **Title, headline and contact details:** `src/consts.ts`.
 - **Blog post:** copy `src/content/blog/hello-world.md`. `draft: true` keeps a post off the live
   site but visible in `npm run dev`. The blog link appears once a post is published.
+
+## Design
+
+The page borrows from banknotes. The ribbon under the intro is drawn from the job files by
+`src/utils/guilloche.ts`: each swell is a role, to scale, and each thread is a skill it used. Colors,
+type sizes and widths are tokens at the top of `src/styles/global.css`.
 
 ## Generated at build time
 

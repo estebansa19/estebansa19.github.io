@@ -1,9 +1,12 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackLink from '../../components/BackLink.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { AUTHOR } from '../../consts';
-import { getJobs, type Job } from '../../utils/career';
+import { SKILL_GROUPS, inkOf } from '../../data/skills';
+import { getJobs, tenureOf, type Job } from '../../utils/career';
+import { formatSpan } from '../../utils/date';
 import { occupationRole, personId } from '../../utils/schema';
 
 export async function getStaticPaths() {
@@ -11,20 +14,25 @@ export async function getStaticPaths() {
 
   return jobs.map((job, index) => ({
     params: { slug: job.id },
-    props: { job, previous: jobs[index + 1] },
+    props: { job, previous: jobs[index + 1], next: jobs[index - 1] },
   }));
 }
 
 type Props = {
   job: Job;
   previous?: Job;
+  next?: Job;
 };
 
-const { job, previous } = Astro.props;
+const { job, previous, next } = Astro.props;
 const { Content } = await render(job);
-const { role, company, summary, date_start, date_end, stack } = job.data;
+const { role, company, companyUrl, summary, date_start, date_end, stack } = job.data;
 
-const isCurrent = date_end === 'present';
+const stackGroups = SKILL_GROUPS.map(({ label, items }) => ({
+  label,
+  ink: inkOf(items[0]),
+  skills: items.filter((skill) => stack.includes(skill)),
+})).filter(({ skills }) => skills.length);
 const heading = `${role} at ${company}`;
 
 const schema = {
@@ -41,192 +49,193 @@ const schema = {
   description={summary}
   schema={[schema]}
 >
-  <a href="/" class="back">
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M19 12H5M11 18l-6-6 6-6"></path>
-    </svg>
-    back to resume
-  </a>
+  <BackLink href="/">back to resume</BackLink>
 
   <article>
-    {
-      isCurrent && (
-        <p class="badge">
-          <span class="badge-dot" aria-hidden="true" />
-          current role
-        </p>
-      )
-    }
-
-    <h1>{role}<br />at {company}</h1>
-
-    <p class="period">
-      <FormattedDate date={date_start} format="short" />
-      {' – '}
-      <FormattedDate date={date_end} format="short" />
-    </p>
-
-    <hr />
+    <header>
+      <h1>{role}</h1>
+      <p class="where">
+        {
+          companyUrl ? (
+            <a href={companyUrl} target="_blank" rel="noopener noreferrer">
+              {company}
+            </a>
+          ) : (
+            company
+          )
+        }
+        <span>
+          <FormattedDate date={date_start} format="short" />
+          {' – '}
+          <FormattedDate date={date_end} format="short" />
+          {' · '}
+          {formatSpan(tenureOf(job))}
+        </span>
+      </p>
+    </header>
 
     <div class="prose">
       <Content />
     </div>
 
-    <section class="stack" aria-label="Stack">
-      <p class="stack-label">Stack</p>
-      <ul class="chips">
-        {stack.map((tech) => <li>{tech}</li>)}
-      </ul>
-    </section>
+    <aside>
+      <h2>Stack</h2>
+      {
+        stackGroups.map(({ label, ink, skills }) => (
+          <>
+            <h3 style={`--ink:${ink}`}>{label}</h3>
+            <ul>
+              {skills.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </aside>
   </article>
 
-  {
-    previous && (
-      <footer class="pagination">
+  <nav class="pagination" aria-label="Other roles">
+    {
+      previous && (
         <a href={`/jobs/${previous.id}/`}>
-          ← {previous.data.role}, {previous.data.company}
+          <span>Previous role</span>
+          {previous.data.role}, {previous.data.company}
         </a>
-        <span>previous role</span>
-      </footer>
-    )
-  }
+      )
+    }
+    {
+      next && (
+        <a href={`/jobs/${next.id}/`} class="next">
+          <span>Next role</span>
+          {next.data.role}, {next.data.company}
+        </a>
+      )
+    }
+  </nav>
 </BaseLayout>
 
 <style>
-  .stack {
-    margin-top: 2.5rem;
-  }
-
-  .stack-label {
-    margin: 0 0 0.75rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .chips li {
-    font-size: 0.75rem;
-    line-height: 1;
-    padding: 0.4rem 0.55rem;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    color: var(--text);
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-    text-decoration: none;
-    margin-bottom: 3rem;
-  }
-
-  .back:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  .back svg {
-    transition: transform 0.18s ease;
-  }
-
-  .back:hover svg {
-    transform: translateX(-3px);
-  }
-
-  .badge {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    margin: 0 0 0.875rem;
-    font-size: 0.75rem;
-    color: var(--accent);
-  }
-
-  .badge-dot {
-    width: 7px;
-    height: 7px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: var(--accent);
+  article {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) var(--side-width);
+    column-gap: 4rem;
+    align-items: start;
   }
 
   h1 {
-    margin: 0 0 0.75rem;
-  }
-
-  article,
-  .pagination {
-    max-width: var(--reading-width);
-  }
-
-  .period {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin: 0.75rem 0 2.25rem;
+    font-size: 1.25rem;
+  }
+
+  .where span {
     color: var(--muted);
-    font-variant-numeric: tabular-nums;
   }
 
-  hr {
-    margin: 2.5rem 0;
+  aside {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-width: 0;
   }
 
-  /* Job bullets read as a dashed list rather than discs. */
-  .prose :global(ul) {
-    list-style: none;
+  h2 {
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 0.375rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+
+  /* The ink these skills are drawn in on the career ribbon. */
+  h3::before {
+    content: '';
+    width: 1.25rem;
+    height: 5px;
+    background: var(--ink);
+  }
+
+  aside ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1rem;
+    margin: 0 0 1.25rem;
     padding: 0;
+    list-style: none;
+  }
+
+  .prose {
+    max-width: 42rem;
+    font-size: 1.0625rem;
+  }
+
+  .prose :global(ul) {
     margin: 0;
+    padding-left: 1.125rem;
   }
 
   .prose :global(li) {
-    position: relative;
-    padding-left: 1.75rem;
     margin-bottom: 0.875rem;
   }
 
-  .prose :global(li)::before {
-    content: '—';
-    position: absolute;
-    left: 0;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+  .prose :global(li)::marker {
     color: var(--accent);
   }
 
   .pagination {
     display: flex;
-    align-items: baseline;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1.5rem;
-    margin-top: 3rem;
+    gap: 1.25rem 2rem;
+    margin-top: 3.5rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
-    font-size: 0.8125rem;
   }
 
   .pagination span {
+    display: block;
+    font-size: var(--text-sm);
     color: var(--muted);
-    font-size: 0.75rem;
-    white-space: nowrap;
+  }
+
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  @media screen and (max-width: 900px) {
+    article {
+      grid-template: none / minmax(0, 1fr);
+    }
+
+    aside {
+      grid-area: auto;
+      margin-top: 2.5rem;
+    }
+  }
+
+  @media print {
+    .pagination {
+      display: none;
+    }
   }
 </style>

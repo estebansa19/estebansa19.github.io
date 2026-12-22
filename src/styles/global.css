@@ -1,16 +1,8 @@
-/*
-  Design tokens and base element styles.
-
-  The site is monospace throughout — headings, labels, dates, navigation and
-  code — with one deliberate exception: long-form prose (`.prose`) is set in a
-  sans face, because a mono body is tiring to read at article length.
-*/
-
 /* Variable fonts, latin subset, self-hosted so no third party is contacted. */
 @font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2-variations');
-  font-weight: 400 700;
+  font-family: 'Besley';
+  src: url('/fonts/besley-latin.woff2') format('woff2-variations');
+  font-weight: 600 800;
   font-style: normal;
   font-display: swap;
 }
@@ -18,7 +10,7 @@
 @font-face {
   font-family: 'IBM Plex Sans';
   src: url('/fonts/ibm-plex-sans-latin.woff2') format('woff2-variations');
-  font-weight: 400 500;
+  font-weight: 100 700;
   font-style: normal;
   font-display: swap;
 }
@@ -26,33 +18,54 @@
 :root {
   color-scheme: light;
 
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* A Clarendon, the lettering of bonds and banknotes; Plex Sans carries everything read at length. */
+  --font-display: 'Besley', Rockwell, Georgia, serif;
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-display: clamp(2.125rem, 0.6rem + 4.6vw, 4.25rem);
+
+  --quick: 0.18s ease;
 
   /* Layout measures, shared by main, header and footer so their edges align. */
-  --page-width: 64rem;
+  --page-width: 72rem;
+  --side-width: 20rem;
   --reading-width: 45rem;
 
-  --bg: oklch(0.98 0.003 250);
-  --text: oklch(0.24 0.008 250);
-  --muted: oklch(0.5 0.01 250);
-  --line: oklch(0.88 0.005 250);
-  /* Ruby red — the same gem the favicon draws. */
-  --accent: oklch(0.52 0.19 25);
+  /* Banknote paper and its three inks: ruby, petrol and ochre. */
+  --bg: oklch(0.972 0.009 190);
+  --text: oklch(0.25 0.035 255);
+  --muted: oklch(0.47 0.028 240);
+  --line: oklch(0.86 0.016 205);
+  --accent: oklch(0.49 0.19 17);
   --accent-contrast: oklch(0.99 0 0);
-  --code-bg: oklch(0.955 0.004 250);
+  --petrol: oklch(0.47 0.085 215);
+  --ochre: oklch(0.55 0.115 70);
+  --code-bg: oklch(0.945 0.012 195);
+  --paper-weave: 0.24;
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
+/* Screen only, so a page printed from the dark theme still comes out as ink on white. */
+@media screen {
+  [data-theme='dark'] {
+    color-scheme: dark;
 
-  --bg: oklch(0.16 0.008 250);
-  --text: oklch(0.93 0.005 250);
-  --muted: oklch(0.64 0.01 250);
-  --line: oklch(0.29 0.008 250);
-  --accent: oklch(0.7 0.15 25);
-  --accent-contrast: oklch(0.16 0.008 250);
-  --code-bg: oklch(0.2 0.008 250);
+    --bg: oklch(0.195 0.028 250);
+    --text: oklch(0.93 0.012 200);
+    --muted: oklch(0.72 0.025 225);
+    --line: oklch(0.34 0.03 245);
+    --accent: oklch(0.73 0.15 14);
+    --accent-contrast: oklch(0.195 0.028 250);
+    --petrol: oklch(0.75 0.085 205);
+    --ochre: oklch(0.81 0.115 80);
+    --code-bg: oklch(0.235 0.03 250);
+    --paper-weave: 0.2;
+  }
 }
 
 *,
@@ -68,7 +81,7 @@ body {
 }
 
 html {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
 }
@@ -82,12 +95,28 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Security paper: strongest in the margins, barely there behind the text. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--petrol);
+  opacity: var(--paper-weave);
+  --margin: max(0px, calc((100% - var(--page-width)) / 2));
+  --faint: rgb(0 0 0 / 0.25);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20' fill='none' stroke='%23000' stroke-width='.6'%3E%3Cpath d='M0 5q20-10 40 0t40 0 40 0 40 0M0 5q20 10 40 0t40 0 40 0 40 0M0 15q20-10 40 0t40 0 40 0 40 0M0 15q20 10 40 0t40 0 40 0 40 0'/%3E%3C/svg%3E"),
+    linear-gradient(to right, #000, var(--faint) var(--margin), var(--faint) calc(100% - var(--margin)), #000);
+  mask-composite: intersect;
+}
+
 main {
   flex: 1;
   width: 100%;
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: 3.5rem 2rem 0;
+  padding: 3rem 2rem 0;
 }
 
 h1,
@@ -97,32 +126,32 @@ h4,
 h5,
 h6 {
   margin: 0 0 0.5rem;
-  color: var(--text);
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: 1.75rem;
+  font-size: var(--text-2xl);
 }
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 h3 {
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
 }
 h4,
 h5,
 h6 {
-  font-size: 1rem;
+  font-size: var(--text-md);
 }
 
 a {
   color: var(--accent);
   text-decoration: none;
-  transition: color 0.18s ease;
+  transition: color var(--quick);
 }
 
 a:hover {
@@ -147,11 +176,8 @@ hr {
   margin: 2rem 0;
 }
 
-/* Long-form reading: the one place the mono face steps aside. */
 .prose {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 
 .prose p {
@@ -161,7 +187,6 @@ hr {
 .prose h2,
 .prose h3,
 .prose h4 {
-  font-family: var(--font-mono);
   margin: 2.5rem 0 1rem;
 }
 
@@ -203,7 +228,7 @@ pre {
   border: 1px solid var(--line);
   border-radius: 3px;
   overflow-x: auto;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: 1.7;
 }
 
@@ -214,8 +239,9 @@ pre > code {
 
 table {
   width: 100%;
+  margin-bottom: 1.5rem;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 th,
@@ -239,7 +265,7 @@ td {
   padding: 0.75rem 1rem;
   background: var(--bg);
   border: 1px solid var(--accent);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .skip-link:focus {
@@ -250,9 +276,30 @@ td {
   main {
     padding: 2.5rem 1.25rem 0;
   }
+}
 
-  h1 {
-    font-size: 1.5rem;
+@media print {
+  :root {
+    --bg: #fff;
+    font-size: 75%;
+  }
+
+  body::before {
+    content: none;
+  }
+
+  @page {
+    margin: 0.5in;
+  }
+
+  .navbar,
+  .skip-link,
+  body > footer {
+    display: none;
+  }
+
+  main {
+    padding: 0;
   }
 }
 
@@ -260,9 +307,7 @@ td {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

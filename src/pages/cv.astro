@@ -23,7 +23,7 @@ const period = (start: Date, end: Date | 'present') =>
 // Parsers read the visible text, not the href, so links show their address.
 const bare = (href: string) => href.replace(/^(https?:\/\/(www\.)?|mailto:)/, '').replace(/\/$/, '');
 const contact = [`mailto:${AUTHOR.email}`, ...SOCIALS.map((social) => social.href), Astro.site!.href];
-const education = EDUCATION.filter((entry) => entry.cvTitle);
+const education = EDUCATION.filter((entry) => entry.onCv);
 ---
 
 <BaseLayout
@@ -100,7 +100,7 @@ const education = EDUCATION.filter((entry) => entry.cvTitle);
         education.map((entry) => (
           <div class="role-head">
             <h3>
-              {entry.cvTitle}, <span class="company">{entry.institution}</span>
+              {entry.title}, <span class="company">{entry.institution}</span>
             </h3>
             <span class="dates">{entry.period}</span>
           </div>
@@ -133,7 +133,7 @@ const education = EDUCATION.filter((entry) => entry.cvTitle);
     border-radius: 2px;
     background: var(--accent);
     color: var(--accent-contrast);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
 
   .download:hover {
@@ -272,21 +272,8 @@ const education = EDUCATION.filter((entry) => entry.cvTitle);
   }
 
   @media print {
-    :global(.navbar),
-    :global(body > footer),
-    :global(.skip-link),
     .toolbar {
-      display: none !important;
-    }
-
-    :global(html),
-    :global(body) {
-      background: #fff !important;
-    }
-
-    :global(main) {
-      max-width: none;
-      padding: 0;
+      display: none;
     }
 
     .sheet {

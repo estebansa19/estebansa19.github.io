@@ -23,13 +23,11 @@ const isActive = isCurrentPage || ownSection === section || sections.includes(se
 
 <style>
   a {
-    font-size: 0.8125rem;
+    padding: 0.5rem 0;
     line-height: 1;
     color: var(--muted);
-    text-decoration: none;
-    padding-bottom: 4px;
-    border-bottom: 1px solid transparent;
-    transition: color 0.18s ease;
+    text-underline-offset: 0.35em;
+    transition: color var(--quick);
   }
 
   a:hover {
@@ -39,6 +37,6 @@ const isActive = isCurrentPage || ownSection === section || sections.includes(se
 
   a.active {
     color: var(--text);
-    border-bottom-color: var(--accent);
+    text-decoration: underline 2px var(--accent);
   }
 </style>

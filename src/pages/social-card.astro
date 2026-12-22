@@ -1,14 +1,12 @@
 ---
 /** Exists only to be screenshotted into SOCIAL_CARD; integrations/snapshots.mjs then removes it. */
 import '../styles/global.css';
-import CareerStrip from '../components/CareerStrip.astro';
+import CareerRibbon from '../components/CareerRibbon.astro';
 import { AUTHOR } from '../consts';
 import { getJobs } from '../utils/career';
-import { formatSpan, monthsBetween } from '../utils/date';
 
 const jobs = await getJobs();
 const currentJob = jobs.find((job) => job.data.date_end === 'present');
-const careerMonths = monthsBetween(jobs.at(-1)!.data.date_start, new Date());
 ---
 
 <!doctype html>
@@ -20,34 +18,22 @@ const careerMonths = monthsBetween(jobs.at(-1)!.data.date_start, new Date());
   </head>
   <body>
     <main class="card">
-      <header class="who">
-        <img class="portrait" src="/images/profile.jpg" alt="" width="152" height="152" />
+      <header>
         <div>
           <h1>{AUTHOR.name}</h1>
           {
             currentJob && (
-              <p class="status">
-                <span class="dot" />
-                {currentJob.data.role} · {currentJob.data.company}
+              <p class="current">
+                {currentJob.data.role} at {currentJob.data.company}
               </p>
             )
           }
           <p class="focus">{AUTHOR.focus}</p>
         </div>
+        <img src="/images/profile.jpg" alt="" width="216" height="216" />
       </header>
 
-      <section class="career">
-        <p class="label">
-          <span>Experience</span>
-          <span class="aside">{formatSpan(careerMonths)} and counting</span>
-        </p>
-        <CareerStrip jobs={jobs} />
-      </section>
-
-      <footer class="site">
-        <img src="/favicon.svg" alt="" width="30" height="30" />
-        {Astro.site!.host}
-      </footer>
+      <CareerRibbon jobs={jobs} />
     </main>
   </body>
 </html>
@@ -56,89 +42,59 @@ const careerMonths = monthsBetween(jobs.at(-1)!.data.date_start, new Date());
   body {
     display: block;
     min-height: 0;
+    /* Artwork behind the text only adds noise and weight at thumbnail size. */
+    --paper-weave: 0;
   }
 
   .card {
+    --ribbon-height: 200px;
+    --ribbon-stroke: 1.5;
+    --text-sm: 18px;
+
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     width: 1200px;
-    height: 630px;
     max-width: none;
-    padding: 72px 80px 56px;
-    border-top: 8px solid var(--accent);
+    height: 630px;
+    padding: 56px 64px 28px;
   }
 
-  .who {
+  header {
     display: flex;
-    align-items: center;
-    gap: 44px;
-  }
-
-  .portrait {
-    width: 152px;
-    height: 152px;
-    object-fit: cover;
-    object-position: center top;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    filter: grayscale(1) contrast(1.05);
+    justify-content: space-between;
+    align-items: start;
   }
 
   h1 {
-    margin: 0 0 18px;
-    font-size: 50px;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    white-space: nowrap;
+    max-width: 800px;
+    margin: 0 0 12px;
+    font-size: 68px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1;
   }
 
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0 0 10px;
-    font-size: 24px;
+  .current,
+  .focus {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.3;
   }
 
-  .dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 999px;
-    background: var(--accent);
+  .current {
+    color: var(--accent);
   }
 
   .focus {
-    margin: 0;
-    font-size: 21px;
     color: var(--muted);
   }
 
-  .career {
-    --strip-height: 18px;
-    --strip-tick-size: 15px;
-  }
-
-  .label {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin: 0 0 16px;
-    font-size: 20px;
-    font-weight: 600;
-  }
-
-  .aside {
-    font-size: 17px;
-    font-weight: 400;
-    color: var(--muted);
-  }
-
-  .site {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: 20px;
-    color: var(--muted);
+  img {
+    height: 216px;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: center top;
+    filter: grayscale(1) contrast(1.05);
   }
 </style>

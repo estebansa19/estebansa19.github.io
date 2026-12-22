@@ -1,14 +1,3 @@
-/** Whole years elapsed since `date`, evaluated at build time. */
-export function yearsSince(date: Date): number {
-  const now = new Date();
-  let years = now.getUTCFullYear() - date.getUTCFullYear();
-  const monthDelta = now.getUTCMonth() - date.getUTCMonth();
-  if (monthDelta < 0 || (monthDelta === 0 && now.getUTCDate() < date.getUTCDate())) {
-    years--;
-  }
-  return years;
-}
-
 /** `Jan 2025`; UTC so a first-of-month date never slips into the previous month. */
 export const monthYear = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
@@ -16,6 +5,14 @@ export const monthYear = new Intl.DateTimeFormat('en-US', { month: 'short', year
 export function toISODate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+/** Completed months since `date` at build time, so total experience is never rounded up. */
+export function monthsSince(date: Date): number {
+  const now = new Date();
+  return monthsBetween(date, now) - (now.getUTCDate() < date.getUTCDate() ? 1 : 0);
+}
+
+export const yearsSince = (date: Date): number => Math.floor(monthsSince(date) / 12);
 
 /** Calendar months between the dates' months; at least 1, so a role started this month shows. */
 export function monthsBetween(from: Date, to: Date): number {

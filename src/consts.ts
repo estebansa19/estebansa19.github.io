@@ -1,8 +1,5 @@
 // Global site configuration. Imported anywhere via `import { ... } from '../consts'`.
 
-export const SITE_DESCRIPTION =
-  'Software engineer resume and blog by Esteban Saldarriaga Alzate.';
-
 export const AUTHOR = {
   name: 'Esteban Saldarriaga Alzate',
   shortName: 'Esteban',
@@ -12,6 +9,8 @@ export const AUTHOR = {
   city: 'Medellín, Colombia',
   email: 'estebansa@outlook.com',
 } as const;
+
+export const SITE_DESCRIPTION = `Resume of ${AUTHOR.name}, ${AUTHOR.jobTitle} in ${AUTHOR.location}: ${AUTHOR.focus}.`;
 
 /** The CV PDF, printed from `/cv` at build time by `integrations/snapshots.mjs`. */
 export const CV_PDF = '/Esteban-Saldarriaga-CV.pdf';

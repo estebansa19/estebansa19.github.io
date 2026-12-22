@@ -36,19 +36,20 @@ const hasPosts = await hasPublishedPosts();
     gap: 1rem;
     max-width: var(--page-width);
     margin: 0 auto;
-    padding: 1.125rem 2rem;
+    padding: 0.75rem 2rem;
   }
 
   .wordmark {
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    color: var(--text);
   }
 
   .wordmark:hover {
-    color: var(--text);
+    color: var(--accent);
     text-decoration: none;
   }
 
@@ -60,7 +61,7 @@ const hasPosts = await hasPublishedPosts();
 
   @media (max-width: 720px) {
     nav {
-      padding: 1rem 1.25rem;
+      padding: 0.625rem 1.25rem;
     }
 
     .nav-right {

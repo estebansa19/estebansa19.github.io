@@ -8,7 +8,7 @@ date_end: '2025-09-30'
 stack:
   - 'Ruby'
   - 'Ruby on Rails'
-  - 'ViewComponent'
+  - 'ViewComponents'
   - 'PostgreSQL'
   - 'Elasticsearch'
   - 'Sidekiq'

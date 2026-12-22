@@ -3,14 +3,14 @@ export interface Education {
   institution: string;
   url?: string;
   period?: string;
-  /** English title for the CV; entries without one are left off it. */
-  cvTitle?: string;
+  /** Also listed under Education on the CV. */
+  onCv?: boolean;
 }
 
 export const EDUCATION: Education[] = [
   {
-    title: 'Análisis y Desarrollo de Sistemas de Información',
-    cvTitle: 'Technologist in Information Systems Analysis and Development',
+    title: 'Technologist in Information Systems Analysis and Development',
+    onCv: true,
     institution: 'SENA',
     url: 'https://senacertificados.co/analisis-desarrollo-de-sistemas-de-informacion/',
     period: 'Sep 2017 – Sep 2019',
