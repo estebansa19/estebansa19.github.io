@@ -32,9 +32,13 @@ export default function snapshots(snapshots) {
           for (const snapshot of snapshots) {
             const started = performance.now();
             const tab = await browser.newPage({ reducedMotion: 'reduce', ...(snapshot.viewport && { viewport: snapshot.viewport }) });
+            /** @type {string[]} */
+            const missing = [];
+            tab.on('response', (response) => void (response.ok() || missing.push(response.url().replace(ORIGIN, ''))));
             await tab.route(`${ORIGIN}/**`, (route) => serve(root, route));
             await tab.goto(`${ORIGIN}${snapshot.page}`, { waitUntil: 'networkidle' });
             await tab.evaluate(() => document.fonts.ready);
+            if (missing.length) throw new Error(`${snapshot.page} needs files the build doesn't have: ${missing.join(', ')}`);
 
             const isPdf = extname(snapshot.output) === '.pdf';
             // `tagged` writes the document structure (headings, lists, reading
