@@ -84,8 +84,8 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
     stroke-width: var(--ribbon-stroke, 1);
     vector-effect: non-scaling-stroke;
     transition:
-      stroke-width 0.18s ease,
-      opacity 0.18s ease;
+      stroke-width var(--quick),
+      opacity var(--quick);
   }
 
   /* Set by SkillTrace: one skill's thread stands out from the weave. */
@@ -100,7 +100,7 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
 
   .swell {
     opacity: 0.8;
-    transition: opacity 0.18s ease;
+    transition: opacity var(--quick);
   }
 
   .swell.is-active {

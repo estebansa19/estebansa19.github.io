@@ -30,6 +30,8 @@
   --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
   --text-display: clamp(2.125rem, 0.6rem + 4.6vw, 4.25rem);
 
+  --quick: 0.18s ease;
+
   /* Layout measures, shared by main, header and footer so their edges align. */
   --page-width: 72rem;
   --side-width: 20rem;
@@ -148,7 +150,7 @@ h6 {
 a {
   color: var(--accent);
   text-decoration: none;
-  transition: color 0.18s ease;
+  transition: color var(--quick);
 }
 
 a:hover {
