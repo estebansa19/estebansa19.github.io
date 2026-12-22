@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatSpan, monthsBetween, monthYear, toISODate, yearsSince } from '../src/utils/date.ts';
+import { formatSpan, monthsBetween, monthsSince, monthYear, toISODate, yearsSince } from '../src/utils/date.ts';
 
 const utc = (date: string) => new Date(date);
 
@@ -13,11 +13,14 @@ test('monthsBetween shows a role started this month as one month', () => {
   assert.equal(monthsBetween(utc('2025-10-01'), utc('2025-10-20')), 1);
 });
 
-test('yearsSince only counts completed years', (t) => {
+test('total experience counts completed time only, and years and months agree', (t) => {
+  const start = utc('2018-12-26');
   t.mock.timers.enable({ apis: ['Date'], now: utc('2026-12-25') });
-  assert.equal(yearsSince(utc('2018-12-26')), 7);
+  assert.equal(yearsSince(start), 7);
+  assert.equal(formatSpan(monthsSince(start)), '7y 11m');
   t.mock.timers.setTime(utc('2026-12-26').getTime());
-  assert.equal(yearsSince(utc('2018-12-26')), 8);
+  assert.equal(yearsSince(start), 8);
+  assert.equal(formatSpan(monthsSince(start)), '8y');
 });
 
 test('formatSpan drops the empty unit', () => {

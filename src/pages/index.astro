@@ -7,7 +7,7 @@ import { AUTHOR, CV_PDF, SOCIALS } from '../consts';
 import { EDUCATION } from '../data/education';
 import { SKILLS } from '../data/skills';
 import { getJobs, tenureOf } from '../utils/career';
-import { formatSpan, monthsBetween, yearsSince } from '../utils/date';
+import { formatSpan, monthsSince, yearsSince } from '../utils/date';
 import { occupationRole, personId } from '../utils/schema';
 
 const jobs = await getJobs();
@@ -16,7 +16,7 @@ const currentJob = jobs.find((job) => job.data.date_end === 'present');
 
 // Everything time-based is computed at build; the deploy workflow rebuilds monthly.
 const careerStart = jobs.at(-1)!.data.date_start;
-const careerMonths = monthsBetween(careerStart, new Date());
+const careerMonths = monthsSince(careerStart);
 const careerYears = yearsSince(careerStart);
 
 // Handles, not full URLs, so the rows fit the sidebar.
