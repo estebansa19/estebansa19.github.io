@@ -33,14 +33,16 @@
   --page-width: 64rem;
   --reading-width: 45rem;
 
-  --bg: oklch(0.98 0.003 250);
-  --text: oklch(0.24 0.008 250);
-  --muted: oklch(0.5 0.01 250);
-  --line: oklch(0.88 0.005 250);
-  /* Ruby red — the same gem the favicon draws. */
-  --accent: oklch(0.52 0.19 25);
+  /* Banknote paper and its three inks: ruby, petrol and ochre. */
+  --bg: oklch(0.972 0.009 190);
+  --text: oklch(0.25 0.035 255);
+  --muted: oklch(0.47 0.028 240);
+  --line: oklch(0.86 0.016 205);
+  --accent: oklch(0.49 0.19 17);
   --accent-contrast: oklch(0.99 0 0);
-  --code-bg: oklch(0.955 0.004 250);
+  --petrol: oklch(0.47 0.085 215);
+  --ochre: oklch(0.55 0.115 70);
+  --code-bg: oklch(0.945 0.012 195);
 }
 
 /* Screen only, so a page printed from the dark theme still comes out as ink on white. */
@@ -48,13 +50,15 @@
   [data-theme='dark'] {
     color-scheme: dark;
 
-    --bg: oklch(0.16 0.008 250);
-    --text: oklch(0.93 0.005 250);
-    --muted: oklch(0.64 0.01 250);
-    --line: oklch(0.29 0.008 250);
-    --accent: oklch(0.7 0.15 25);
-    --accent-contrast: oklch(0.16 0.008 250);
-    --code-bg: oklch(0.2 0.008 250);
+    --bg: oklch(0.195 0.028 250);
+    --text: oklch(0.93 0.012 200);
+    --muted: oklch(0.72 0.025 225);
+    --line: oklch(0.34 0.03 245);
+    --accent: oklch(0.73 0.15 14);
+    --accent-contrast: oklch(0.195 0.028 250);
+    --petrol: oklch(0.75 0.085 205);
+    --ochre: oklch(0.81 0.115 80);
+    --code-bg: oklch(0.235 0.03 250);
   }
 }
 
