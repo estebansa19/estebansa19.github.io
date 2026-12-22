@@ -51,6 +51,12 @@ test('picking a skill dims the roles that did not use it, and Escape clears it',
   assert.equal(await chip.getAttribute('aria-pressed'), 'false');
 });
 
+test('nothing on the page has a transition for visitors who asked for less motion', async () => {
+  const page = await open('/');
+  const durations = await page.$$eval('body, body *', (all) => [...new Set(all.map((element) => getComputedStyle(element).transitionDuration))]);
+  assert.deepEqual(durations, ['0s']);
+});
+
 test('the theme follows the OS until the visitor picks one', async () => {
   const page = await open('/', { colorScheme: 'dark' });
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
