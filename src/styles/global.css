@@ -238,6 +238,7 @@ pre > code {
 
 table {
   width: 100%;
+  margin-bottom: 1.5rem;
   border-collapse: collapse;
   font-size: var(--text-sm);
 }
