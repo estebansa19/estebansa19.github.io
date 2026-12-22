@@ -196,4 +196,14 @@ function historyOf(skill: Skill) {
   .clear:hover {
     text-decoration: underline;
   }
+
+  @media print {
+    li button {
+      padding: 0;
+    }
+
+    .readout {
+      display: none;
+    }
+  }
 </style>

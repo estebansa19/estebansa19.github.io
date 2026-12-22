@@ -402,7 +402,7 @@ const resumeSchema = {
     overflow-wrap: anywhere;
   }
 
-  @media (max-width: 900px) {
+  @media screen and (max-width: 900px) {
     .hero,
     .columns {
       grid-template-columns: minmax(0, 1fr);
@@ -411,6 +411,26 @@ const resumeSchema = {
     .card {
       grid-area: auto;
       margin-bottom: 1.5rem;
+    }
+  }
+
+  @media print {
+    .portrait {
+      width: 72px;
+      height: 72px;
+    }
+
+    .columns {
+      row-gap: 2rem;
+      margin-top: 0;
+    }
+
+    .timeline {
+      gap: 1.25rem;
+    }
+
+    .columns > section {
+      break-inside: avoid;
     }
   }
 </style>

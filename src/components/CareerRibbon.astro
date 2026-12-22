@@ -160,4 +160,10 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
       font-size: 0;
     }
   }
+
+  @media print {
+    .ribbon {
+      display: none;
+    }
+  }
 </style>

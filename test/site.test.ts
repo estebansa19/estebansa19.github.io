@@ -81,7 +81,7 @@ test('the theme follows the OS until the visitor picks one', async () => {
   assert.equal(await theme(), 'dark');
 });
 
-test('a page printed from the dark theme is dark text on white, without the site chrome', async () => {
+test('a page printed from the dark theme is dark text on white, without the site chrome or artwork', async () => {
   const page = await open('/', { colorScheme: 'dark' });
   await page.emulateMedia({ media: 'print' });
   await page.waitForFunction(() => matchMedia('print').matches);
@@ -97,7 +97,7 @@ test('a page printed from the dark theme is dark text on white, without the site
   });
   assert.equal(background, 255);
   assert.ok(text < 80, `text is too light to print: ${text}`);
-  assert.equal(await page.locator('.navbar').isVisible(), false);
+  assert.equal(await page.locator('.navbar, .ribbon').filter({ visible: true }).count(), 0);
 });
 
 test('no page scrolls sideways on a phone', async () => {

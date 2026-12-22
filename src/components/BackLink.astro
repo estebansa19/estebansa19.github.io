@@ -43,4 +43,10 @@ interface Props {
   a:hover svg {
     transform: translateX(-3px);
   }
+
+  @media print {
+    a {
+      display: none;
+    }
+  }
 </style>

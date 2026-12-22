@@ -259,6 +259,11 @@ td {
 @media print {
   :root {
     --bg: #fff;
+    font-size: 75%;
+  }
+
+  @page {
+    margin: 0.5in;
   }
 
   .navbar,
