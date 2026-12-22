@@ -2,7 +2,7 @@
 /** The career as a guilloché band: each swell is a role drawn to scale, each thread a skill it used. */
 import { inkOf } from '../data/skills';
 import { careerScale, endOf, type Job } from '../utils/career';
-import { threadPath } from '../utils/guilloche';
+import { braid } from '../utils/guilloche';
 
 interface Props {
   /** Newest first, as `getJobs()` returns them. */
@@ -11,7 +11,7 @@ interface Props {
 
 // The career so far spans TODAY units; the rest is room for the current role to run off the page.
 const TODAY = 2000;
-const WIDTH = 3000;
+const WIDTH = 2700;
 const HEIGHT = 400;
 
 const jobs = [...Astro.props.jobs].reverse();
@@ -22,22 +22,11 @@ const largestStack = Math.max(...jobs.map((job) => job.data.stack.length));
 const swells = jobs.map((job) => {
   const { stack, date_start, date_end } = job.data;
   const span = date_end === 'present' ? { end: WIDTH, crest: TODAY } : { end: toX(date_end) };
-  return {
-    job,
-    share: toX(endOf(job)) - toX(date_start),
-    threads: stack.map((skill, index) => ({
-      skill,
-      d: threadPath(
-        { start: toX(date_start), ...span },
-        {
-          middle: HEIGHT / 2,
-          amplitude: (HEIGHT / 2 - 4) * (stack.length / largestStack),
-          length: 300,
-          phase: (Math.PI * 2 * index) / stack.length,
-        },
-      ),
-    })),
-  };
+  const woven = braid(
+    { start: toX(date_start), ...span },
+    { threads: stack.length, middle: HEIGHT / 2, amplitude: (HEIGHT / 2 - 4) * (stack.length / largestStack), length: 300 },
+  );
+  return { job, share: toX(endOf(job)) - toX(date_start), ...woven };
 });
 
 const firstYear = jobs[0].data.date_start.getUTCFullYear();
@@ -47,10 +36,10 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
 <div class="ribbon" aria-hidden="true">
   <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" style={`width:${(WIDTH / TODAY) * 100}%`}>
     {
-      swells.map(({ job, threads }) => (
-        <g class="swell" data-job={job.id}>
-          {threads.map(({ skill, d }) => (
-            <path data-thread={skill} stroke={inkOf(skill)} d={d} />
+      swells.map(({ job, transform, paths }) => (
+        <g class="swell" data-job={job.id} transform={transform}>
+          {paths.map((d, index) => (
+            <path data-thread={job.data.stack[index]} stroke={inkOf(job.data.stack[index])} d={d} />
           ))}
         </g>
       ))
@@ -77,7 +66,7 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
     height: var(--ribbon-height, 10rem);
     fill: none;
     /* What comes after today fades out. */
-    mask-image: linear-gradient(to right, #000 66%, transparent);
+    mask-image: linear-gradient(to right, #000 74%, transparent);
     animation: draw 1.8s cubic-bezier(0.3, 0, 0.2, 1);
   }
 
