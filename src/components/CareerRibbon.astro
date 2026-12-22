@@ -20,10 +20,8 @@ const largestStack = Math.max(...jobs.map((job) => job.data.stack.length));
 const swells = jobs.map((job) => {
   const { stack, date_start } = job.data;
   const span = { start: toX(date_start), end: toX(endOf(job)) };
-  const woven = braid(
-    span,
-    { threads: stack.length, middle: HEIGHT / 2, amplitude: (HEIGHT / 2 - 4) * (stack.length / largestStack), length: 300 },
-  );
+  const amplitude = (HEIGHT / 2 - 4) * (stack.length / largestStack);
+  const woven = braid(span, { threads: stack.length, middle: HEIGHT / 2, amplitude, length: 300 });
   return { job, share: span.end - span.start, ...woven };
 });
 

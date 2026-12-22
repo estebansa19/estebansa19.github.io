@@ -75,11 +75,7 @@ function historyOf(skill: Skill) {
       current = chip;
       const used = chip?.dataset.jobs?.split(' ');
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-      roles.forEach((role) => {
-        const isUsed = used?.includes(role.dataset.job ?? '') ?? false;
-        role.classList.toggle('is-traced', Boolean(used) && isUsed);
-        role.classList.toggle('is-dimmed', Boolean(used) && !isUsed);
-      });
+      roles.forEach((role) => role.classList.toggle('is-dimmed', used?.includes(role.dataset.job ?? '') === false));
       ribbon?.toggleAttribute('data-traced', Boolean(chip));
       threads.forEach((thread) => thread.classList.toggle('is-traced', thread.dataset.thread === chip?.dataset.skill));
       if (chip) {

@@ -29,7 +29,7 @@ const jobs = defineCollection({
       date_start: z.coerce.date(),
       // `'present'` marks the current role; anything else is parsed as a date.
       date_end: z.union([z.literal('present'), z.coerce.date()]),
-      /** Technologies used in the role, shown as chips on the job page. */
+      /** Technologies used in the role, shown on the job page and drawn as threads on the ribbon. */
       stack: z.array(z.enum(SKILLS)),
     })
     .refine((job) => job.date_end === 'present' || job.date_end > job.date_start, {
