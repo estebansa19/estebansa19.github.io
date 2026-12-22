@@ -169,7 +169,7 @@ const resumeSchema = {
           EDUCATION.map((entry) => (
             <li>
               <span class="period">{entry.period}</span>
-              <span class="degree">
+              <span class="degree" lang={entry.titleLang}>
                 {entry.url ? (
                   <a href={entry.url} target="_blank" rel="noopener noreferrer">
                     {entry.title}

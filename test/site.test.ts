@@ -95,3 +95,8 @@ test('a page printed from the dark theme is dark text on white, without the site
   assert.ok(text < 80, `text is too light to print: ${text}`);
   assert.equal(await page.locator('.navbar').isVisible(), false);
 });
+
+test('Spanish text on the English page is marked as Spanish', async () => {
+  const page = await open('/');
+  assert.equal(await page.getByText('Análisis y Desarrollo').locator('xpath=ancestor-or-self::*[@lang][1]').getAttribute('lang'), 'es');
+});

@@ -1,5 +1,7 @@
 export interface Education {
   title: string;
+  /** Language of `title` when it isn't English, so screen readers pronounce it right. */
+  titleLang?: string;
   institution: string;
   url?: string;
   period?: string;
@@ -10,6 +12,7 @@ export interface Education {
 export const EDUCATION: Education[] = [
   {
     title: 'Análisis y Desarrollo de Sistemas de Información',
+    titleLang: 'es',
     cvTitle: 'Technologist in Information Systems Analysis and Development',
     institution: 'SENA',
     url: 'https://senacertificados.co/analisis-desarrollo-de-sistemas-de-informacion/',
