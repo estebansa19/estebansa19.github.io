@@ -1,9 +1,9 @@
 name: CI
 
-# The deploy workflow only runs on pushes to main, so without this a pull
-# request would merge with nothing verified. Same checks, no deployment.
+# The deploy workflow calls this too, so what ships has passed the same checks as a pull request.
 on:
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -37,3 +37,8 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
+      - name: Upload the site for deployment
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
