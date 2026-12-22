@@ -28,9 +28,3 @@ test('every thread is pinched at both ends of its span and stays inside its ampl
     assert.ok(points.some(([, y]) => Math.abs(y - 200) > 120), 'the thread never swells');
   });
 });
-
-test('a braid with a crest stays at full width from there to its end', () => {
-  const tail = trace(braid({ start: 0, end: 1200, crest: 400 }, wave)).filter(([x]) => x >= 1000);
-  assert.ok(Math.max(...tail.map(([, y]) => y)) > 320);
-  assert.ok(Math.min(...tail.map(([, y]) => y)) < 80);
-});

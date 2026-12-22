@@ -9,24 +9,22 @@ interface Props {
   jobs: Job[];
 }
 
-// The career so far spans TODAY units; the rest is room for the current role to run off the page.
-const TODAY = 2000;
-const WIDTH = 2700;
+const WIDTH = 2000;
 const HEIGHT = 400;
 
 const jobs = [...Astro.props.jobs].reverse();
 const position = careerScale(Astro.props.jobs);
-const toX = (date: Date) => position(date) * TODAY;
+const toX = (date: Date) => position(date) * WIDTH;
 const largestStack = Math.max(...jobs.map((job) => job.data.stack.length));
 
 const swells = jobs.map((job) => {
-  const { stack, date_start, date_end } = job.data;
-  const span = date_end === 'present' ? { end: WIDTH, crest: TODAY } : { end: toX(date_end) };
+  const { stack, date_start } = job.data;
+  const span = { start: toX(date_start), end: toX(endOf(job)) };
   const woven = braid(
-    { start: toX(date_start), ...span },
+    span,
     { threads: stack.length, middle: HEIGHT / 2, amplitude: (HEIGHT / 2 - 4) * (stack.length / largestStack), length: 300 },
   );
-  return { job, share: toX(endOf(job)) - toX(date_start), ...woven };
+  return { job, share: span.end - span.start, ...woven };
 });
 
 const firstYear = jobs[0].data.date_start.getUTCFullYear();
@@ -34,7 +32,7 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
 ---
 
 <div class="ribbon" aria-hidden="true">
-  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" style={`width:${(WIDTH / TODAY) * 100}%`}>
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none">
     {
       swells.map(({ job, transform, paths }) => (
         <g class="swell" data-job={job.id} transform={transform}>
@@ -63,10 +61,9 @@ const years = Array.from({ length: new Date().getUTCFullYear() - firstYear }, (_
 <style>
   svg {
     display: block;
+    width: 100%;
     height: var(--ribbon-height, 10rem);
     fill: none;
-    /* What comes after today fades out. */
-    mask-image: linear-gradient(to right, #000 74%, transparent);
     animation: draw 1.8s cubic-bezier(0.3, 0, 0.2, 1);
   }
 

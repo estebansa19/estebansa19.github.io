@@ -6,9 +6,9 @@ interface Braid {
   paths: string[];
 }
 
-/** Interwoven waves, pinched at both ends of the span; with a `crest` they stay at full width from there on. */
+/** Interwoven waves, pinched at both ends of the span. */
 export function braid(
-  span: { start: number; end: number; crest?: number },
+  span: { start: number; end: number },
   { threads, middle, amplitude, length }: { threads: number; middle: number; amplitude: number; length: number },
 ): Braid {
   const width = span.end - span.start;
@@ -17,10 +17,7 @@ export function braid(
   const heights = (phase: number) =>
     Array.from({ length: steps + 1 }, (_, i) => {
       const x = span.start + (width * i) / steps;
-      const swell =
-        span.crest === undefined
-          ? Math.sin((Math.PI * i) / steps)
-          : Math.sin((Math.PI / 2) * Math.min(1, (x - span.start) / (span.crest - span.start)));
+      const swell = Math.sin((Math.PI * i) / steps);
       return middle + amplitude * Math.max(0, swell) ** 0.7 * Math.sin((TAU * x) / length + phase);
     });
 
