@@ -3,7 +3,7 @@ export const SKILL_GROUPS = [
   {
     label: 'Languages & frameworks',
     ink: 'accent',
-    items: ['Ruby', 'Ruby on Rails', 'RSpec', 'ViewComponent', 'TypeScript', 'JavaScript', 'React', 'Next.js'],
+    items: ['Ruby', 'Ruby on Rails', 'RSpec', 'ViewComponents', 'TypeScript', 'JavaScript', 'React', 'Next.js'],
   },
   {
     label: 'Data & infrastructure',
