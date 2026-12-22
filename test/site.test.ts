@@ -135,11 +135,6 @@ test('no page scrolls sideways on a phone', async () => {
   }
 });
 
-test('Spanish text on the English page is marked as Spanish', async () => {
-  const page = await open('/');
-  assert.equal(await page.getByText('Análisis y Desarrollo').locator('xpath=ancestor-or-self::*[@lang][1]').getAttribute('lang'), 'es');
-});
-
 test('each role is a heading whose link is named after the role alone', async () => {
   const page = await open('/');
   const roles = page.locator('.node').getByRole('heading', { level: 3 }).getByRole('link');

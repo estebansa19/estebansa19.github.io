@@ -37,7 +37,7 @@ built site. CI runs all three on every PR.
 - **Skills:** `src/data/skills.ts`. A job's `stack` can only use skills from this list, and
   every skill needs at least one job, or the build fails. A group's `ink` is the color token its
   skills are drawn in.
-- **Education:** `src/data/education.ts`. Entries with a `cvTitle` also go on the CV.
+- **Education:** `src/data/education.ts`. Entries with `onCv` also go on the CV.
 - **Title, headline and contact details:** `src/consts.ts`.
 - **Blog post:** copy `src/content/blog/hello-world.md`. `draft: true` keeps a post off the live
   site but visible in `npm run dev`. The blog link appears once a post is published.
