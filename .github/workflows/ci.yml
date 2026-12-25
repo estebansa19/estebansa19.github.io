@@ -25,18 +25,32 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # For integrations/snapshots.mjs and the tests. Playwright's installer needs none of the other
+      # packages, so it is fetched on its own, checked against the lockfile and run during npm ci.
+      # No --with-deps: the runner already has the libraries, and installing its fonts takes three
+      # times as long as the browser.
+      - name: Install Chromium
+        id: chromium
+        background: true
+        run: |
+          read -r url integrity < <(node -p "const p = require('./package-lock.json').packages['node_modules/playwright-core']; p.resolved + ' ' + p.integrity")
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 "$url" -o playwright-core.tgz
+          test "sha512-$(openssl dgst -sha512 -binary playwright-core.tgz | openssl base64 -A)" = "$integrity"
+          tar -xzf playwright-core.tgz
+          node package/cli.js install chromium-headless-shell
       - name: Install dependencies
         run: npm ci
-      - name: Type check
-        run: npm run check
-      # For integrations/snapshots.mjs and the tests. No --with-deps: the runner already has the
-      # libraries, and installing its fonts takes three times as long as the browser.
-      - name: Install Chromium
-        run: npx playwright install chromium-headless-shell
+      - name: Wait for Chromium
+        wait: chromium
       - name: Build
         run: npm run build
-      - name: Test
-        run: npm test
+      # The type check waits for the build because both write the generated types in .astro/.
+      - parallel:
+          - name: Type check
+            run: npm run check
+          - name: Test
+            run: npm test
       - name: Upload the site for deployment
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
