@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatSpan, monthsBetween, monthsSince, monthYear, toISODate, yearsSince } from '../src/utils/date.ts';
+
+// West of UTC, so a date printed in local time slips into the previous day. CI runs in UTC, where
+// the UTC test below could never fail. Set before the import: date.ts builds its formatter on load.
+process.env.TZ = 'America/Bogota';
+const { formatSpan, monthsBetween, monthsSince, monthYear, toISODate, yearsSince } = await import('../src/utils/date.ts');
 
 const utc = (date: string) => new Date(date);
 
